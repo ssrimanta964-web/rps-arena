@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0e17" />
+<meta name="description" content="RPS Arena — real-time online multiplayer Rock, Paper, Scissors." />
+<title>RPS Arena — Online Multiplayer</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✊</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===================== CARTOON INTRO SPLASH ===================== -->
+<div class="cartoon-splash" id="cartoonSplash" role="button" tabindex="0" aria-label="Skip intro">
+  <div class="cartoon-splash__glyphs">
+    <span>✊</span><span>✋</span><span>✌️</span>
+  </div>
+  <div class="cartoon-splash__credit" id="cartoonSplashCredit"><!-- letters injected by app.js --></div>
+  <div class="cartoon-splash__skip">tap to skip</div>
+</div>
+
+<!-- ===================== PERSISTENT TOP BAR ===================== -->
+<header class="topbar">
+  <div class="topbar__brand">
+    <span class="brand-glyph">⬡</span>
+    <span class="brand-text">RPS <em>ARENA</em></span>
+  </div>
+  <div class="topbar__controls">
+    <span class="conn-indicator" id="connIndicator" title="Connection status">
+      <span class="conn-dot" id="connDot"></span>
+      <span class="conn-label" id="connLabel">Connecting…</span>
+    </span>
+    <button class="icon-btn" id="musicToggle" title="Toggle music" aria-label="Toggle background music">🔊</button>
+  </div>
+</header>
+
+<!-- ===================== APP SHELL ===================== -->
+<main id="appShell">
+
+  <!-- ---------- START SCREEN ---------- -->
+  <section class="screen active" id="screen-start">
+    <div class="hero">
+      <h1 class="hero__title">
+        <span class="glyph-row"><span>✊</span><span>✋</span><span>✌️</span></span>
+        ROCK <span class="accent">PAPER</span> SCISSORS
+      </h1>
+      <p class="hero__tag">Real-time duels. Zero downloads. Pure reflex.</p>
+    </div>
+
+    <form class="panel panel--entry" id="entryForm">
+      <label class="field">
+        <span class="field__label">Callsign</span>
+        <input class="field__input" id="nicknameInput" type="text" maxlength="16" placeholder="Enter your nickname" autocomplete="off" required />
+      </label>
+
+      <div class="field">
+        <span class="field__label">Avatar</span>
+        <div class="avatar-grid" id="avatarGrid"><!-- populated by app.js --></div>
+      </div>
+
+      <button class="btn btn--primary btn--block" type="submit">Enter the Arena</button>
+    </form>
+  </section>
+
+  <!-- ---------- MAIN MENU ---------- -->
+  <section class="screen" id="screen-menu">
+    <div class="profile-strip">
+      <div class="profile-strip__id">
+        <span class="avatar-chip" id="menuAvatar">🎮</span>
+        <div>
+          <div class="profile-strip__name" id="menuNickname">Player</div>
+          <div class="profile-strip__streak" id="menuStreak">🔥 Daily streak: 0</div>
+        </div>
+      </div>
+      <div class="stat-pills" id="menuStats">
+        <span class="pill pill--win">0 W</span>
+        <span class="pill pill--loss">0 L</span>
+        <span class="pill pill--draw">0 D</span>
+      </div>
+    </div>
+
+    <div class="mode-grid">
+      <button class="mode-card mode-card--quick" id="btnQuickMatch">
+        <span class="mode-card__icon">⚡</span>
+        <span class="mode-card__title">Quick Match</span>
+        <span class="mode-card__sub">Find a random opponent now</span>
+      </button>
+      <button class="mode-card mode-card--create" id="btnCreateRoom">
+        <span class="mode-card__icon">➕</span>
+        <span class="mode-card__title">Create Room</span>
+        <span class="mode-card__sub">Get a code to invite a friend</span>
+      </button>
+      <button class="mode-card mode-card--join" id="btnJoinRoom">
+        <span class="mode-card__icon">🔑</span>
+        <span class="mode-card__title">Join Room</span>
+        <span class="mode-card__sub">Enter a friend's room code</span>
+      </button>
+    </div>
+
+    <div class="menu-footer">
+      <button class="btn btn--ghost" id="btnLeaderboard">🏆 Leaderboard</button>
+      <button class="btn btn--ghost" id="btnAchievements">🎖 Achievements</button>
+      <button class="btn btn--ghost" id="btnChangeProfile">👤 Switch Player</button>
+    </div>
+
+    <!-- Inline join-room code entry (hidden until "Join Room" is pressed) -->
+    <div class="join-box hidden" id="joinBox">
+      <input class="field__input field__input--code" id="joinCodeInput" maxlength="5" placeholder="ROOM CODE" autocomplete="off" />
+      <button class="btn btn--primary" id="btnJoinConfirm">Join</button>
+      <button class="btn btn--ghost" id="btnJoinCancel">Cancel</button>
+    </div>
+  </section>
+
+  <!-- ---------- WAITING / MATCHMAKING SCREEN ---------- -->
+  <section class="screen" id="screen-waiting">
+    <div class="hex-loader"><span></span><span></span><span></span></div>
+    <h2 class="waiting__title" id="waitingTitle">Searching for opponent…</h2>
+    <p class="waiting__sub" id="waitingSub">Hang tight, this usually takes a few seconds.</p>
+
+    <div class="room-code-display hidden" id="roomCodeDisplay">
+      <span class="room-code-display__label">Share this code</span>
+      <div class="room-code-display__code" id="roomCodeValue">-----</div>
+      <button class="btn btn--ghost" id="btnCopyCode">📋 Copy code</button>
+    </div>
+
+    <button class="btn btn--danger" id="btnCancelWaiting">Cancel</button>
+  </section>
+
+  <!-- ---------- COUNTDOWN / VERSUS SCREEN ---------- -->
+  <section class="screen" id="screen-countdown">
+    <div class="versus">
+      <div class="versus__side versus__side--you">
+        <div class="versus__avatar" id="vsYouAvatar">🎮</div>
+        <div class="versus__name" id="vsYouName">You</div>
+      </div>
+      <div class="versus__mid">
+        <div class="versus__vs">VS</div>
+        <div class="countdown-number" id="countdownNumber">3</div>
+      </div>
+      <div class="versus__side versus__side--opp">
+        <div class="versus__avatar" id="vsOppAvatar">🤖</div>
+        <div class="versus__name" id="vsOppName">Opponent</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- GAME SCREEN ---------- -->
+  <section class="screen" id="screen-game">
+    <div class="hud">
+      <div class="hud__player hud__player--you">
+        <span class="hud__avatar" id="hudYouAvatar">🎮</span>
+        <span class="hud__name" id="hudYouName">You</span>
+        <span class="hud__score" id="hudYouScore">0</span>
+      </div>
+      <div class="hud__mid">
+        <span class="hud__round" id="hudRound">Round 1</span>
+        <div class="timer-bar"><div class="timer-bar__fill" id="timerFill"></div></div>
+      </div>
+      <div class="hud__player hud__player--opp">
+        <span class="hud__score" id="hudOppScore">0</span>
+        <span class="hud__name" id="hudOppName">Opponent</span>
+        <span class="hud__avatar" id="hudOppAvatar">🤖</span>
+        <span class="status-dot status-dot--online" id="oppStatusDot" title="Opponent status"></span>
+      </div>
+    </div>
+
+    <div class="arena">
+      <div class="arena__slot arena__slot--you">
+        <div class="choice-disc" id="yourChoiceDisc">?</div>
+        <div class="arena__caption">You</div>
+      </div>
+      <div class="arena__bolt">⚔️</div>
+      <div class="arena__slot arena__slot--opp">
+        <div class="choice-disc choice-disc--opp" id="oppChoiceDisc">?</div>
+        <div class="arena__caption" id="oppChoiceCaption">Opponent</div>
+      </div>
+    </div>
+
+    <div class="move-buttons" id="moveButtons">
+      <button class="move-btn" data-move="rock"><span class="move-btn__icon">✊</span><span>Rock</span></button>
+      <button class="move-btn" data-move="paper"><span class="move-btn__icon">✋</span><span>Paper</span></button>
+      <button class="move-btn" data-move="scissors"><span class="move-btn__icon">✌️</span><span>Scissors</span></button>
+    </div>
+
+    <button class="chat-fab" id="chatFab">💬<span class="chat-fab__badge hidden" id="chatBadge">0</span></button>
+    <button class="btn btn--danger btn--small leave-fab" id="btnLeaveMatch">Leave</button>
+
+    <!-- Chat drawer -->
+    <aside class="chat-drawer" id="chatDrawer">
+      <div class="chat-drawer__header">
+        <span>Match Chat</span>
+        <button class="icon-btn" id="btnCloseChat">✕</button>
+      </div>
+      <div class="chat-drawer__messages" id="chatMessages"></div>
+      <form class="chat-drawer__input" id="chatForm">
+        <input id="chatInput" maxlength="200" placeholder="Say something…" autocomplete="off" />
+        <button type="submit">➤</button>
+      </form>
+    </aside>
+
+    <!-- Round result overlay -->
+    <div class="result-overlay hidden" id="resultOverlay">
+      <div class="result-card" id="resultCard">
+        <div class="result-card__title" id="resultTitle">DRAW</div>
+        <div class="result-card__reveal">
+          <div class="reveal-slot">
+            <div class="reveal-slot__icon" id="revealYouIcon">✊</div>
+            <div class="reveal-slot__label">You</div>
+          </div>
+          <div class="reveal-slot__vs">VS</div>
+          <div class="reveal-slot">
+            <div class="reveal-slot__icon" id="revealOppIcon">✊</div>
+            <div class="reveal-slot__label" id="revealOppLabel">Opponent</div>
+          </div>
+        </div>
+        <div class="result-card__score" id="resultScore">0 – 0</div>
+        <div class="result-card__actions">
+          <button class="btn btn--primary" id="btnRematch">🔁 Rematch</button>
+          <button class="btn btn--ghost" id="btnBackToMenuFromResult">Back to Menu</button>
+        </div>
+        <div class="result-card__waiting hidden" id="resultWaitingRematch">Waiting for opponent to accept rematch…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- LEADERBOARD ---------- -->
+  <section class="screen" id="screen-leaderboard">
+    <h2 class="section-title">🏆 Leaderboard</h2>
+    <div class="leaderboard-list" id="leaderboardList"><!-- populated by app.js --></div>
+    <button class="btn btn--ghost" id="btnLeaderboardBack">Back</button>
+  </section>
+
+  <!-- ---------- ACHIEVEMENTS ---------- -->
+  <section class="screen" id="screen-achievements">
+    <h2 class="section-title">🎖 Achievements</h2>
+    <div class="achievement-grid" id="achievementGrid"><!-- populated by app.js --></div>
+    <button class="btn btn--ghost" id="btnAchievementsBack">Back</button>
+  </section>
+
+</main>
+
+<!-- Toast / notification stack -->
+<div class="toast-stack" id="toastStack"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

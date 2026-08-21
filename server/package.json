@@ -1,0 +1,21 @@
+{
+  "name": "rps-multiplayer-server",
+  "version": "1.0.0",
+  "description": "Production-ready online multiplayer Rock-Paper-Scissors game server (Express + Socket.io)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  },
+  "license": "MIT"
+}
